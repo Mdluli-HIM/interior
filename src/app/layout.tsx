@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Inter } from "next/font/google";
 import "./globals.css";
 import { TransitionProvider } from "@/components/site/transition-provider";
+import { BackgroundBrand } from "@/components/site/background-brand";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -28,6 +29,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${serif.variable} ${sans.variable}`}>
+        <BackgroundBrand />
         <TransitionProvider>{children}</TransitionProvider>
       </body>
     </html>
