@@ -1,19 +1,21 @@
 import Link from "next/link";
+import { SiteHeader } from "@/components/site/site-header";
 
 export default function NotFound() {
   return (
-    <section className="not-found">
-      <div className="not-found__content">
-        <p className="section-eyebrow">404</p>
-        <h1>The path faded into the grass.</h1>
+    <div className="page-shell">
+      <SiteHeader />
+      <main className="not-found-page container">
+        <p className="eyebrow">404</p>
+        <h1>This page could not be found.</h1>
         <p>
-          The page you were looking for is no longer here, or never belonged to
-          this trail.
+          The project or page you’re looking for does not exist in the current
+          collection.
         </p>
-        <Link href="/" className="button">
-          Return to the lodge
+        <Link href="/" className="not-found-page__link">
+          Return home
         </Link>
-      </div>
-    </section>
+      </main>
+    </div>
   );
 }

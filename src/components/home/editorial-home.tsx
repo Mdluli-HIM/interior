@@ -2,15 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { SiteHeader } from "@/components/site/site-header";
+import { TransitionLink } from "@/components/site/transition-link";
 import { projects } from "@/data/projects";
 
 const images = {
-  hero: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=2400&q=80",
+  hero: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=2600&q=80",
   pairLeft:
     "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1800&q=80",
   pairRight:
@@ -40,19 +40,25 @@ export function EditorialHome() {
     rafId = requestAnimationFrame(raf);
 
     const ctx = gsap.context(() => {
+      ScrollTrigger.create({
+        trigger: ".hero-canvas",
+        start: "top top",
+        end: "bottom top",
+        onEnter: () => document.body.classList.add("header-on-hero"),
+        onEnterBack: () => document.body.classList.add("header-on-hero"),
+        onLeave: () => document.body.classList.remove("header-on-hero"),
+        onLeaveBack: () => document.body.classList.remove("header-on-hero"),
+      });
+
       gsap.fromTo(
-        ".hero-stage__media img",
-        { scale: 1.06 },
-        {
-          scale: 1,
-          duration: 1.8,
-          ease: "power3.out",
-        },
+        ".hero-canvas__image img",
+        { scale: 1.12 },
+        { scale: 1, duration: 1.8, ease: "power3.out" },
       );
 
       gsap.fromTo(
-        ".hero-stage__caption > *",
-        { autoAlpha: 0, y: 20 },
+        ".hero-canvas__indexRow, .hero-canvas__titleBlock h1, .hero-canvas__noteBox",
+        { autoAlpha: 0, y: 22 },
         {
           autoAlpha: 1,
           y: 0,
@@ -62,6 +68,61 @@ export function EditorialHome() {
           delay: 0.25,
         },
       );
+
+      ScrollTrigger.create({
+        trigger: ".hero-canvas",
+        start: "top top",
+        end: "+=120%",
+        pin: ".hero-canvas__sticky",
+        scrub: 1,
+      });
+
+      gsap.to(".hero-canvas__image", {
+        scale: 1.08,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-canvas",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.1,
+        },
+      });
+
+      gsap.to(".hero-canvas__image img", {
+        yPercent: 10,
+        scale: 1.06,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-canvas",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.15,
+        },
+      });
+
+      gsap.to(".hero-canvas__titleBlock", {
+        yPercent: -10,
+        autoAlpha: 0.28,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-canvas",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.1,
+        },
+      });
+
+      gsap.to(".hero-canvas__captionBlock", {
+        yPercent: -16,
+        autoAlpha: 0.24,
+        ease: "none",
+        scrollTrigger: {
+          trigger: ".hero-canvas",
+          start: "top top",
+          end: "bottom top",
+          scrub: 1.1,
+        },
+      });
 
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
         gsap.fromTo(
@@ -78,18 +139,6 @@ export function EditorialHome() {
             },
           },
         );
-      });
-
-      gsap.to(".hero-stage__media img", {
-        yPercent: 8,
-        scale: 1.08,
-        ease: "none",
-        scrollTrigger: {
-          trigger: ".hero-stage",
-          start: "top top",
-          end: "bottom top",
-          scrub: 1.2,
-        },
       });
 
       gsap.to(".chapter-pair__image--left img", {
@@ -147,47 +196,10 @@ export function EditorialHome() {
           scrub: 1.15,
         },
       });
-
-      gsap.utils
-        .toArray<HTMLElement>(".chapter-strip__card")
-        .forEach((card, index) => {
-          gsap.fromTo(
-            card,
-            { autoAlpha: 0, y: 50 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.9,
-              ease: "power3.out",
-              scrollTrigger: {
-                trigger: card,
-                start: "top 88%",
-              },
-              delay: index * 0.03,
-            },
-          );
-        });
-
-      gsap.utils.toArray<HTMLElement>(".project-card").forEach((card) => {
-        const image = card.querySelector(".project-card__image img");
-
-        card.addEventListener("mouseenter", () => {
-          gsap.to(card, { y: -6, duration: 0.28, ease: "power2.out" });
-          if (image) {
-            gsap.to(image, { scale: 1.04, duration: 0.45, ease: "power2.out" });
-          }
-        });
-
-        card.addEventListener("mouseleave", () => {
-          gsap.to(card, { y: 0, duration: 0.3, ease: "power2.out" });
-          if (image) {
-            gsap.to(image, { scale: 1, duration: 0.45, ease: "power2.out" });
-          }
-        });
-      });
     }, rootRef);
 
     return () => {
+      document.body.classList.remove("header-on-hero");
       cancelAnimationFrame(rafId);
       lenis.destroy();
       ctx.revert();
@@ -199,9 +211,9 @@ export function EditorialHome() {
       <SiteHeader />
 
       <main>
-        <section className="hero-stage">
-          <div className="hero-stage__inner">
-            <div className="hero-stage__media">
+        <section className="hero-canvas">
+          <div className="hero-canvas__sticky">
+            <div className="hero-canvas__image">
               <Image
                 src={images.hero}
                 alt="Interior design hero"
@@ -211,16 +223,35 @@ export function EditorialHome() {
               />
             </div>
 
-            <div className="hero-stage__caption">
-              <p className="eyebrow">Current Feature</p>
-              <h1>
-                Interiors shaped with calm precision, editorial clarity, and
-                unforgettable atmosphere.
-              </h1>
-              <p className="hero-stage__summary">
-                A portfolio of residences and spaces presented like a house
-                magazine — image-led, deliberate, and quietly luxurious.
-              </p>
+            <div className="hero-canvas__overlay" />
+
+            <div className="hero-canvas__inner">
+              <div className="hero-canvas__grid">
+                <div className="hero-canvas__titleBlock">
+                  <div className="hero-canvas__indexRow">
+                    <span className="hero-canvas__index">01</span>
+                    <span className="hero-canvas__indexDivider" />
+                    <span className="hero-canvas__indexLabel">
+                      Current Feature
+                    </span>
+                  </div>
+
+                  <h1>
+                    Interiors shaped with calm precision and editorial clarity.
+                  </h1>
+                </div>
+
+                <div className="hero-canvas__captionBlock">
+                  <div className="hero-canvas__noteBox">
+                    <p className="hero-canvas__captionLabel">Portfolio Note</p>
+                    <p className="hero-canvas__summary">
+                      A collection of residences and spatial stories presented
+                      like a house magazine — image-led, deliberate, tactile,
+                      and quietly luxurious.
+                    </p>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -272,8 +303,8 @@ export function EditorialHome() {
 
         <section className="chapter-quote container">
           <blockquote className="chapter-quote__text" data-reveal>
-            “We prefer interiors that feel quietly resolved — edited back,
-            tactile, and unforgettable in atmosphere.”
+            &ldquo;We prefer interiors that feel quietly resolved — edited back,
+            tactile, and unforgettable in atmosphere.&rdquo;
           </blockquote>
           <p className="chapter-quote__credit" data-reveal>
             Studio Forme · Interior Design Practice
@@ -324,7 +355,11 @@ export function EditorialHome() {
 
           <div className="chapter-strip__track">
             {projects.map((project, index) => (
-              <article key={project.slug} className="chapter-strip__card">
+              <TransitionLink
+                key={project.slug}
+                href={`/projects/${project.slug}`}
+                className="chapter-strip__card"
+              >
                 <div className="chapter-strip__cardImage">
                   <Image
                     src={project.image}
@@ -346,7 +381,7 @@ export function EditorialHome() {
                     }
                   </p>
                 </div>
-              </article>
+              </TransitionLink>
             ))}
           </div>
         </section>
@@ -370,11 +405,10 @@ export function EditorialHome() {
 
           <div className="projects-grid__list">
             {projects.map((project, index) => (
-              <Link
+              <TransitionLink
                 key={project.slug}
-                href="/"
+                href={`/projects/${project.slug}`}
                 className={`project-card ${index === 1 ? "project-card--offset" : ""}`}
-                data-reveal
               >
                 <div className="project-card__image">
                   <Image
@@ -390,7 +424,7 @@ export function EditorialHome() {
                   <h3>{project.title}</h3>
                   <p>{project.summary}</p>
                 </div>
-              </Link>
+              </TransitionLink>
             ))}
           </div>
         </section>
@@ -418,9 +452,9 @@ export function EditorialHome() {
                 Based in editorial clarity, material depth, and the slow
                 confidence of spaces that do not need to shout.
               </p>
-              <Link href="/" className="chapter-banner__link">
+              <TransitionLink href="/" className="chapter-banner__link">
                 View the studio
-              </Link>
+              </TransitionLink>
             </div>
           </div>
         </section>
